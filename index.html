@@ -15,16 +15,20 @@
   button {
     background:#22c55e; color:#000; border:none; padding:12px 25px;
     border-radius:10px; font-size:16px; font-weight:bold; margin:5px;
+    cursor:pointer;
   }
   button:active { background:#16a34a; }
   .blue { background:#3b82f6; color:#fff; }
   .blue:active { background:#2563eb; }
+  .purple { background:#8b5cf6; color:#fff; }
+  .purple:active { background:#7c3aed; }
   #status { margin-top:15px; color:#aaa; font-size:14px; white-space:pre-wrap; text-align:right; }
   #result { 
     margin-top:15px; padding:15px; background:#222; border-radius:10px; 
     white-space:pre-wrap; text-align:right; display:none; font-size:15px; line-height:1.6;
   }
   #copyBtn { display:none; background:#f59e0b; color:#000; }
+  .small { font-size:12px; color:#666; margin-top:5px; }
 </style>
 </head>
 <body>
@@ -32,6 +36,9 @@
 <h1>🎬 مولد وصف الفيديو الذكي</h1>
 
 <textarea id="prompt" placeholder="اكتب فكرتك ببساطة... مثلاً: قطة بتعزف بيانو"></textarea>
+
+<button class="purple" onclick="loginWithOpenRouter()">🔐 تسجيل الدخول عبر OpenRouter</button>
+<div class="small">أو حط مفتاحك يدويًا:</div>
 <input id="apiKey" type="password" placeholder="حط مفتاح OpenRouter هنا (sk-or-...)">
 
 <button onclick="generate()">اكتبلي وصف الفيديو</button>
@@ -42,6 +49,89 @@
 <div id="result"></div>
 
 <script>
+// OAuth PKCE
+const CLIENT_ID = "https://adham8-dotcom.github.io/video-prompt/";
+const REDIRECT_URI = "https://adham8-dotcom.github.io/video-prompt/";
+
+function base64url(buffer) {
+  return btoa(String.fromCharCode(...new Uint8Array(buffer)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function generateCodeChallenge(verifier) {
+  const data = new TextEncoder().encode(verifier);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return base64url(digest);
+}
+
+function randomString(length) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+  let result = '';
+  const values = new Uint8Array(length);
+  crypto.getRandomValues(values);
+  for (let i = 0; i < length; i++) {
+    result += chars[values[i] % chars.length];
+  }
+  return result;
+}
+
+async function loginWithOpenRouter() {
+  const verifier = randomString(64);
+  const challenge = await generateCodeChallenge(verifier);
+  localStorage.setItem('or_verifier', verifier);
+
+  const params = new URLSearchParams({
+    client_id: CLIENT_ID,
+    redirect_uri: REDIRECT_URI,
+    response_type: 'code',
+    scope: 'openid profile',
+    code_challenge: challenge,
+    code_challenge_method: 'S256'
+  });
+
+  window.location.href = 'https://openrouter.ai/auth?' + params.toString();
+}
+
+async function handleCallback() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (!code) return;
+
+  const verifier = localStorage.getItem('or_verifier');
+  if (!verifier) return;
+
+  try {
+    const res = await fetch('https://openrouter.ai/api/v1/auth/keys', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        code: code,
+        code_verifier: verifier,
+        code_challenge_method: 'S256'
+      })
+    });
+    const data = await res.json();
+    if (data.key) {
+      localStorage.setItem('or_key', data.key);
+      document.getElementById('apiKey').value = data.key;
+      document.getElementById('status').innerText = '✅ تم تسجيل الدخول بنجاح!';
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else {
+      document.getElementById('status').innerText = 'فشل تسجيل الدخول: ' + (data.error?.message || 'خطأ');
+    }
+  } catch (err) {
+    document.getElementById('status').innerText = 'خطأ: ' + err.message;
+  }
+}
+
+window.addEventListener('load', () => {
+  handleCallback();
+  const savedKey = localStorage.getItem('or_key');
+  if (savedKey) {
+    document.getElementById('apiKey').value = savedKey;
+  }
+});
+
 async function generate() {
   const prompt = document.getElementById("prompt").value.trim();
   const apiKey = document.getElementById("apiKey").value.trim();
