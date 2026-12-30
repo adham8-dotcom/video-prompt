@@ -7,6 +7,7 @@
 <style>
   body { font-family: Arial; background:#111; color:#fff; text-align:center; padding:20px; }
   h1 { font-size:22px; }
+  h2 { font-size:18px; margin-top:30px; }
   textarea, input {
     width:90%; padding:10px; border-radius:10px; border:none;
     font-size:16px; margin:8px 0; box-sizing:border-box;
@@ -29,6 +30,17 @@
   }
   #copyBtn { display:none; background:#f59e0b; color:#000; }
   .small { font-size:12px; color:#666; margin-top:5px; }
+  .sites { display:grid; grid-template-columns:1fr; gap:12px; margin-top:15px; text-align:right; }
+  .site {
+    background:#1e1e1e; border-radius:12px; padding:15px; border:1px solid #333;
+  }
+  .site h3 { margin:0 0 8px; font-size:16px; color:#22c55e; }
+  .site p { margin:4px 0; font-size:13px; color:#bbb; line-height:1.5; }
+  .site a {
+    display:inline-block; margin-top:8px; background:#3b82f6; color:#fff;
+    padding:8px 18px; border-radius:8px; text-decoration:none; font-size:14px;
+  }
+  .tag { display:inline-block; background:#333; color:#aaa; font-size:11px; padding:2px 8px; border-radius:6px; margin-left:5px; }
 </style>
 </head>
 <body>
@@ -48,8 +60,54 @@
 <p id="status"></p>
 <div id="result"></div>
 
+<h2>🌐 مواقع توليد فيديو بالذكاء الاصطناعي</h2>
+<div class="sites">
+
+  <div class="site">
+    <h3>Google Flow</h3>
+    <p>50 رصيد يومياً <span class="tag">يتجدد يوميًا</span></p>
+    <p>القيود: يحتاج حساب Google + 18 سنة، في أوقات الذروة قد لا يتوفر فيديو</p>
+    <a href="https://labs.google/flow" target="_blank">فتح الموقع</a>
+  </div>
+
+  <div class="site">
+    <h3>Kling AI</h3>
+    <p>3 مرات مجانية يومياً <span class="tag">يتجدد يوميًا</span></p>
+    <p>القيود: علامة مائية، 5 ثوانٍ، 720p، غير تجاري</p>
+    <a href="https://kling.ai" target="_blank">فتح الموقع</a>
+  </div>
+
+  <div class="site">
+    <h3>Pika</h3>
+    <p>مجاني بدون علامة مائية <span class="tag">بدون علامة</span></p>
+    <p>القيود: غير تجاري، الرصيد الإضافي يحتاج شراء</p>
+    <a href="https://pika.art" target="_blank">فتح الموقع</a>
+  </div>
+
+  <div class="site">
+    <h3>Runway</h3>
+    <p>125 رصيد تجربة لمرة واحدة <span class="tag">مرة واحدة</span></p>
+    <p>القيود: علامة مائية، بعض النماذج غير متاحة، لا يتجدد</p>
+    <a href="https://runwayml.com" target="_blank">فتح الموقع</a>
+  </div>
+
+  <div class="site">
+    <h3>Hailuo AI</h3>
+    <p>150 رصيد تجربة لمرة واحدة <span class="tag">3 أيام</span></p>
+    <p>القيود: علامة مائية، صلاحية 3 أيام، لا تجديد شهري</p>
+    <a href="https://hailuoai.video" target="_blank">فتح الموقع</a>
+  </div>
+
+  <div class="site">
+    <h3>Genmo Mochi 1</h3>
+    <p>مجاني بدون تسجيل <span class="tag">تجربة سريعة</span></p>
+    <p>القيود: 480p، حوالي 5 ثوانٍ، طابور انتظار</p>
+    <a href="https://www.genmo.ai" target="_blank">فتح الموقع</a>
+  </div>
+
+</div>
+
 <script>
-// OAuth PKCE
 const CLIENT_ID = "https://adham8-dotcom.github.io/video-prompt/";
 const REDIRECT_URI = "https://adham8-dotcom.github.io/video-prompt/";
 
@@ -168,7 +226,7 @@ async function generate() {
       status.innerText = "خطأ: " + (data.error?.message || "حصلت مشكلة");
     } else {
       const reply = data.choices?.[0]?.message?.content || "مفيش رد";
-      status.innerText = "جاهز! انسخ الوصف وحطه في Kling:";
+      status.innerText = "جاهز! انسخ الوصف وحطه في أي موقع من اللي تحت:";
       result.innerText = reply;
       result.style.display = "block";
       copyBtn.style.display = "inline-block";
@@ -182,7 +240,7 @@ async function generate() {
 function copyPrompt() {
   const text = document.getElementById("copyBtn").dataset.text;
   navigator.clipboard.writeText(text).then(() => {
-    document.getElementById("status").innerText = "✅ تم النسخ! روح لـ Kling والصقه";
+    document.getElementById("status").innerText = "✅ تم النسخ! روح لأي موقع والصق الوصف";
   });
 }
 </script>
